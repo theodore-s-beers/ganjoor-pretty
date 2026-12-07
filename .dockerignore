@@ -1,2 +1,4 @@
+.git/
+.jj/
 target/
 fly.toml
