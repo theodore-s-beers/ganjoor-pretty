@@ -1,4 +1,7 @@
 function pretty() {
+  const lines = document.querySelectorAll("div.b");
+  if (lines.length === 0) return;
+
   //
   // LINE NUMBER & SEPARATOR DIVS
   //
@@ -17,9 +20,6 @@ function pretty() {
   //
   // FINAL LINE
   //
-
-  // Select all whole lines
-  const lines = document.querySelectorAll("div.b");
 
   // Select final line
   const finalLine = lines[lines.length - 1];

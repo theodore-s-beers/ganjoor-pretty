@@ -1,15 +1,13 @@
 #![warn(clippy::pedantic, clippy::nursery, clippy::cargo)]
-#![allow(clippy::multiple_crate_versions, clippy::unused_async)]
-
-use std::io::Write;
-use std::path::Path;
+#![allow(clippy::multiple_crate_versions)]
 
 use actix_files::NamedFile;
 use actix_web::{App, HttpResponse, HttpServer, Responder, get, web};
-use serde::Deserialize;
-use tempfile::NamedTempFile;
-
 use ganjoor_pretty::{construct_url, get_ganjoor, pandoc};
+use serde::Deserialize;
+use std::io::Write;
+use std::path::Path;
+use tempfile::NamedTempFile;
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -69,14 +67,18 @@ async fn catchall(path: web::Path<String>) -> impl Responder {
     let ganjoor_url = construct_url(&path.into_inner());
 
     // Call Ganjoor API
-    let Ok(response_text) = get_ganjoor(&ganjoor_url).await else {
-        return HttpResponse::BadRequest().body(());
+    let response_text = match get_ganjoor(&ganjoor_url).await {
+        Ok(text) => text,
+        Err(err) if err.status() == Some(reqwest::StatusCode::NOT_FOUND) => {
+            return HttpResponse::NotFound().finish();
+        }
+        Err(_) => return HttpResponse::BadGateway().finish(),
     };
 
     // Deserialize response
     let poem: Poem = match serde_json::from_str(&response_text) {
         Ok(obj) => obj,
-        Err(_) => return HttpResponse::BadRequest().body(()),
+        Err(_) => return HttpResponse::BadGateway().finish(),
     };
 
     let title = format!("title={}", poem.full_title);
