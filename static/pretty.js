@@ -21,12 +21,11 @@ function pretty() {
   // FINAL LINE
   //
 
-  // Select final line
-  const finalLine = lines[lines.length - 1];
-
-  // Apply special class to final line
-  finalLine.classList.remove("b");
-  finalLine.classList.add("final-line");
+  // Apply special class to final line, if poem is not very short
+  if (lines.length >= 3) {
+    const finalLine = lines[lines.length - 1];
+    finalLine.classList.replace("b", "final-line");
+  }
 
   //
   // ADD LINE NUMBERS
