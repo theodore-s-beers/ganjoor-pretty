@@ -61,8 +61,8 @@ function pretty() {
     return metrics.width;
   }
 
-  // Select all p tags. This is an easy way of getting all hemistichs.
-  const allHems = document.querySelectorAll("p");
+  // Select all hemistich elements
+  const allHems = document.querySelectorAll(".m1 p, .m2 p");
 
   // Set up variable to hold max computed text width
   let maxWidth = 0;
